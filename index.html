@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.remove('no-js')</script>
+<title>QuietQuant — твой трейдинг-отчёт в Telegram</title>
+<meta name="description" content="Подключи Bybit по ключу «только чтение» — каждый вечер получай в Telegram разбор дня: PnL, winrate и повторяющиеся ошибки.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="QuietQuant — твой трейдинг-отчёт в Telegram">
+<meta property="og:description" content="Подключи Bybit по ключу «только чтение» — каждый вечер разбор дня: PnL, winrate и повторяющиеся ошибки.">
+<meta property="og:image" content="https://quietquant.io/og.png">
+<meta property="og:url" content="https://quietquant.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5/index.css" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HC5M5KFYWV"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-HC5M5KFYWV');
+</script>
+<style>
+  :root{
+    --bg:#0A0B0E; --surface:#11141A; --surface-2:#161B23; --border:#222A35;
+    --text:#E7ECF3; --text-2:#8B97A8; --text-3:#7A869B;
+    --blue:#4E8CF7; --blue-hover:#6EA3F9; --pos:#3FB47E; --neg:#D96A74;
+    --sans:'Inter Variable',system-ui,-apple-system,sans-serif;
+    --mono:'JetBrains Mono Variable',ui-monospace,Menlo,Consolas,monospace;
+    --w:1120px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);
+       -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:rgba(78,140,247,.3)}
+
+  .wrap{max-width:var(--w);margin:0 auto;padding:0 32px}
+  @media(max-width:640px){.wrap{padding:0 20px}}
+
+  /* ---------- nav ---------- */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(10,11,14,.82);
+       backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+  .nav.scrolled{border-bottom-color:var(--border)}
+  .nav-in{max-width:var(--w);margin:0 auto;padding:18px 32px;display:flex;
+          align-items:center;justify-content:space-between}
+  @media(max-width:640px){.nav-in{padding:16px 20px}}
+  .wordmark{font-weight:600;font-size:16px;letter-spacing:-0.01em;color:var(--text);text-decoration:none}
+  .wordmark span{color:var(--blue)}
+  .nav-right{display:flex;align-items:center;gap:26px}
+  .nav-link{color:var(--text-2);text-decoration:none;font-size:14.5px;transition:color .15s}
+  .nav-link:hover{color:var(--text)}
+  @media(max-width:760px){.nav-link{display:none}}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-block;background:var(--blue);color:#0A0B0E;font-weight:600;
+       font-size:15.5px;padding:13px 24px;border-radius:10px;text-decoration:none;
+       transition:background .15s;border:none;cursor:pointer;font-family:var(--sans)}
+  .btn:hover{background:var(--blue-hover)}
+  .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .btn-quiet{display:inline-block;color:var(--text-2);border:1px solid var(--border);
+       font-size:15.5px;padding:12px 22px;border-radius:10px;text-decoration:none;
+       transition:border-color .15s,color .15s;background:transparent;cursor:pointer;font-family:var(--sans)}
+  .btn-quiet:hover{border-color:var(--blue);color:var(--text)}
+  .btn-sm{padding:9px 18px;font-size:14px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;max-width:var(--w);margin:0 auto;
+        padding:72px 32px 72px;display:grid;grid-template-columns:1.1fr .9fr;
+        gap:72px;align-items:center}
+  @media(max-width:900px){.hero{grid-template-columns:1fr;padding:56px 20px 72px;gap:48px}}
+  .glow{position:absolute;right:-120px;top:40px;width:640px;height:640px;pointer-events:none;
+        background:radial-gradient(circle,rgba(78,140,247,.085) 0%,transparent 62%)}
+  @media(max-width:900px){.glow{right:-220px;top:auto;bottom:-120px}}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+           text-transform:uppercase;color:var(--text-3);margin-bottom:20px}
+  h1{font-size:clamp(34px,4.6vw,54px);line-height:1.08;font-weight:600;
+     letter-spacing:-0.02em;margin-bottom:22px}
+  h1 em{font-style:normal;color:var(--text-3)}
+  .sub{font-size:17px;line-height:1.65;color:var(--text-2);max-width:540px;margin-bottom:36px}
+  .sub strong{color:var(--text);font-weight:500}
+  .cta-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .cta-note{font-size:13px;color:var(--text-3);margin-top:14px}
+
+  /* ---------- rotating card ---------- */
+  .deck{position:relative;max-width:420px;width:100%;justify-self:end}
+  @media(max-width:900px){.deck{justify-self:start}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+        padding:26px 24px;font-family:var(--mono);font-size:13.5px;line-height:1.5}
+  .deck .card{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;height:100%}
+  .deck .card.on{opacity:1;position:relative}
+  .card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+  .card-title{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3)}
+  .card-time{font-size:11px;color:var(--text-3)}
+  .row{display:flex;justify-content:space-between;margin:7px 0;gap:12px}
+  .row .k{color:var(--text-2)}
+  .hr{height:1px;background:var(--border);margin:14px 0}
+  .pos{color:var(--pos)} .neg{color:var(--neg)}
+  .insight{color:var(--blue)}
+  .card-foot{color:var(--text-3);font-size:11px;margin-top:16px}
+  .dots{display:flex;gap:4px;justify-content:center;margin-top:12px}
+  .dot{width:18px;height:18px;border-radius:50%;border:6px solid transparent;
+       background:var(--border);background-clip:padding-box;padding:0;
+       cursor:pointer;transition:background .2s}
+  .dot.on{background:var(--blue);background-clip:padding-box}
+  .dot:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .nav-link:focus-visible,.wordmark:focus-visible,footer a:focus-visible{
+       outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+  .btn-quiet:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .big-insight{font-size:16px;line-height:1.55;color:var(--text);margin:14px 0}
+  .big-insight b{font-weight:500;color:var(--neg)}
+
+  /* ---------- sections ---------- */
+  section{padding:104px 0}
+  @media(max-width:640px){section{padding:64px 0}}
+  .sec-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+               text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+  h2{font-size:clamp(26px,3vw,36px);font-weight:600;letter-spacing:-0.015em;
+     line-height:1.15;margin-bottom:16px}
+  .lead{font-size:16.5px;line-height:1.65;color:var(--text-2);max-width:620px}
+
+  /* how it works */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+  @media(max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+        padding:26px 24px;transition:border-color .2s}
+  .step:hover{border-color:#2E3A49}
+  .step-num{font-family:var(--mono);font-size:12px;color:var(--blue);margin-bottom:14px}
+  .step h3{font-size:17px;font-weight:600;margin-bottom:8px}
+  .step p{font-size:14.5px;line-height:1.6;color:var(--text-2)}
+
+  .why{margin-top:72px;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+  @media(max-width:860px){.why{grid-template-columns:1fr;gap:28px}}
+  .why p{font-size:16px;line-height:1.7;color:var(--text-2)}
+  .why p strong{color:var(--text);font-weight:500}
+
+  /* report section */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  @media(max-width:900px){.split{grid-template-columns:1fr;gap:44px}}
+  .phone-slot{background:var(--surface);border:1px dashed var(--border);border-radius:14px;
+              min-height:380px;display:flex;align-items:center;justify-content:center;
+              color:var(--text-3);font-family:var(--mono);font-size:12px;text-align:center;padding:24px}
+
+  /* trust cards */
+  .trust{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px}
+  @media(max-width:860px){.trust{grid-template-columns:1fr}}
+  .trust-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px 26px}
+  .trust-card h3{font-size:17px;font-weight:600;margin-bottom:10px}
+  .trust-card .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+                   text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+  .trust-card p{font-size:14.5px;line-height:1.65;color:var(--text-2)}
+
+  /* pricing */
+  .price-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+             padding:40px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;
+             align-items:center;margin-top:48px}
+  @media(max-width:860px){.price-box{grid-template-columns:1fr;padding:28px 24px;gap:28px}}
+  .price-line{font-family:var(--mono);font-size:14px;color:var(--text-2);margin-bottom:10px}
+  .price-big{font-size:40px;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px}
+  .price-big small{font-size:16px;font-weight:400;color:var(--text-2)}
+  .price-note{font-size:14.5px;line-height:1.65;color:var(--text-2)}
+  .price-note strong{color:var(--text);font-weight:500}
+  .preorder{text-align:left}
+  .preorder .btn{width:100%;text-align:center}
+  .preorder .fine{font-size:12.5px;color:var(--text-3);margin-top:12px;line-height:1.55}
+
+  /* faq */
+  .faq{max-width:720px;margin-top:40px}
+  .faq details{border-bottom:1px solid var(--border);padding:22px 0}
+  .faq summary{font-size:16.5px;font-weight:500;cursor:pointer;list-style:none;
+               display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-family:var(--mono);color:var(--text-3);
+                      font-size:18px;transition:transform .2s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq details p{margin-top:14px;font-size:15px;line-height:1.7;color:var(--text-2)}
+
+  /* signup */
+  #signup{scroll-margin-top:80px}
+  .form-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+            padding:40px;max-width:560px;margin-top:40px}
+  @media(max-width:640px){.form-box{padding:26px 20px}}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:13.5px;color:var(--text-2);margin-bottom:8px}
+  .field input,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border);
+        border-radius:10px;padding:12px 14px;color:var(--text);font-size:15px;
+        font-family:var(--sans);transition:border-color .15s}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--blue)}
+  .field input::placeholder,.field textarea::placeholder{color:var(--text-3)}
+  .field textarea{resize:vertical;min-height:84px}
+
+  /* footer */
+  footer{border-top:1px solid var(--border);padding:48px 0 56px}
+  footer .wrap{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+  footer p{font-size:13px;line-height:1.7;color:var(--text-3);max-width:620px}
+  footer a{color:var(--text-2);text-decoration:none}
+  footer a:hover{color:var(--text)}
+
+  /* reveal animation (safe: no-JS and fallback timer show everything) */
+  .rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .rv.in{opacity:1;transform:none}
+  .no-js .rv{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none}
+    .deck .card{transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <a class="wordmark" href="#">Quiet<span>Quant</span></a>
+    <div class="nav-right">
+      <a class="nav-link" href="#how">Как это работает</a>
+      <a class="nav-link" href="#report">Отчёт</a>
+      <a class="nav-link" href="#price">Цена</a>
+      <a class="btn-quiet btn-sm" href="#price">Ранний доступ</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="glow"></div>
+  <div>
+    <div class="eyebrow">Трейдинг-отчёт в Telegram · Bybit</div>
+    <h1>Ты не помнишь, почему открыл <em>половину своих сделок.</em></h1>
+    <p class="sub">QuietQuant подключается к Bybit по ключу «только чтение» и каждый
+      вечер присылает разбор твоего дня: PnL, winrate и ошибки, которые ты повторяешь.
+      <strong>Ты не заполняешь ничего. Вообще ничего.</strong></p>
+    <div class="cta-row">
+      <a class="btn" href="#price">Хочу ранний доступ</a>
+      <a class="btn-quiet" href="#report">Так выглядит отчёт</a>
+    </div>
+    <p class="cta-note">Ключ — read-only. Деньги остаются на твоей бирже.</p>
+  </div>
+
+  <div>
+    <div class="deck" id="deck">
+      <!-- card 1: день -->
+      <div class="card on">
+        <div class="card-head">
+          <span class="card-title">Отчёт · 3 декабря</span><span class="card-time">21:00</span>
+        </div>
+        <div class="row"><span class="k">PnL дня</span><span class="neg">−$84</span></div>
+        <div class="row"><span class="k">Сделок</span><span>7</span></div>
+        <div class="row"><span class="k">Winrate</span><span>43%</span></div>
+        <div class="hr"></div>
+        <div class="row"><span class="k">Лучшая · SOL long</span><span class="pos">+$112</span></div>
+        <div class="row"><span class="k">Худшая · ETH short</span><span class="neg">−$96</span></div>
+        <div class="hr"></div>
+        <div class="insight">3 из 4 убыточных — вход в первые 30 минут после новости. Четвёртый раз за неделю.</div>
+        <div class="card-foot">Пример вечернего отчёта</div>
+      </div>
+      <!-- card 2: неделя -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Неделя 48</span><span class="card-time">вс 21:00</span>
+        </div>
+        <div class="row"><span class="k">PnL недели</span><span class="neg">−$12</span></div>
+        <div class="row"><span class="k">Сделок</span><span>31</span></div>
+        <div class="row"><span class="k">Winrate</span><span>45%</span></div>
+        <div class="hr"></div>
+        <div class="row"><span class="k">Паттерн недели</span><span>новостные входы</span></div>
+        <div class="row"><span class="k">Цена паттерна</span><span class="neg">−$132</span></div>
+        <div class="row"><span class="k">Лучший / худший день</span><span><span class="pos">+$118</span> / <span class="neg">−$164</span></span></div>
+        <div class="hr"></div>
+        <div class="insight">Без новостных входов неделя была бы +$120</div>
+        <div class="card-foot">Пример недельной сводки</div>
+      </div>
+      <!-- card 3: инсайт -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Паттерн найден</span><span class="card-time">повторился 4×</span>
+        </div>
+        <p class="big-insight">Средний минус <b>−$47</b> больше среднего плюса +$39:
+          прибыль режешь рано, убыток держишь долго.</p>
+        <div class="hr"></div>
+        <div class="insight">Завтра: пропусти первые 30 минут после новостей — они стоили −$132 за неделю.</div>
+        <div class="card-foot">Пример рекомендации на завтра</div>
+      </div>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="Примеры отчётов">
+      <button class="dot on" aria-label="Дневной отчёт"></button>
+      <button class="dot" aria-label="Недельная сводка"></button>
+      <button class="dot" aria-label="Инсайт"></button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HOW ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="rv">
+      <div class="sec-eyebrow">Как это работает</div>
+      <h2>Три шага — ноль усилий</h2>
+    </div>
+    <div class="steps">
+      <div class="step rv">
+        <div class="step-num">01</div>
+        <h3>Подключи Bybit</h3>
+        <p>Создай в Bybit API-ключ «только чтение» и вставь его в бота. Две минуты, один раз.</p>
+      </div>
+      <div class="step rv">
+        <div class="step-num">02</div>
+        <h3>Торгуй как обычно</h3>
+        <p>Журнал пишется сам. Ни таблиц, ни скриншотов, ни «заполню вечером» — ничего заполнять не нужно.</p>
+      </div>
+      <div class="step rv">
+        <div class="step-num">03</div>
+        <h3>В 21:00 — отчёт в Telegram</h3>
+        <p>Что заработал, где слил, какую ошибку повторил. Читается за 30 секунд.</p>
+      </div>
+    </div>
+    <div class="why rv">
+      <div>
+        <div class="sec-eyebrow">Почему это работает</div>
+        <h2>Журнал без журнала</h2>
+      </div>
+      <p>Каждый трейдер знает, что надо вести журнал. Почти никто не ведёт: лень заполнять,
+        больно смотреть на убытки. QuietQuant убирает первое — всё автоматически — и делает
+        второе полезным: отчёт показывает не «ты молодец» или «ты слил», а
+        <strong>конкретный повторяющийся паттерн, который стоит тебе денег.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REPORT ================= -->
+<section id="report" style="padding-top:0">
+  <div class="wrap split">
+    <div class="rv">
+      <div class="sec-eyebrow">Так выглядит отчёт</div>
+      <h2>Каждый вечер. 30 секунд.</h2>
+      <p class="lead">Цифры дня, разбивка по парам, повторяющиеся ошибки в деньгах и одна
+        конкретная рекомендация на завтра. Плюс недельная сводка — и раз в месяц
+        детальный разбор месяца.</p>
+    </div>
+    <div class="rv" id="tg-shot">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Отчёт · 3 декабря</span><span class="card-time">21:00</span>
+        </div>
+        <div class="row"><span class="k">PnL дня</span><span class="neg">−$84</span></div>
+        <div class="row"><span class="k">Сделок</span><span>7</span></div>
+        <div class="row"><span class="k">Winrate</span><span>43%</span></div>
+        <div class="hr"></div>
+        <div class="row"><span class="k">ETH</span><span class="neg">−$140</span></div>
+        <div class="row"><span class="k">SOL</span><span class="pos">+$64</span></div>
+        <div class="row"><span class="k">BTC</span><span class="neg">−$8</span></div>
+        <div class="hr"></div>
+        <div class="insight">Средний минус (−$47) больше среднего плюса (+$39): прибыль режешь рано, убыток держишь долго.</div>
+        <div class="card-foot">Содержимое реального отчёта — живой скрин из Telegram появится здесь</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRUST ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="rv">
+      <div class="sec-eyebrow">Безопасность</div>
+      <h2>Мы технически не можем навредить</h2>
+    </div>
+    <div class="trust">
+      <div class="trust-card rv">
+        <div class="tag">Read-only</div>
+        <h3>Ключ — только на чтение</h3>
+        <p>QuietQuant подключается через read-only API-ключ Bybit. Торговать или выводить
+          средства по такому ключу невозможно — он даёт доступ только к истории сделок.
+          Деньги остаются на твоей бирже.</p>
+      </div>
+      <div class="trust-card rv">
+        <div class="tag">Приватность</div>
+        <h3>Твои данные — твои</h3>
+        <p>Отчёты приходят только в твой Telegram. Мы не публикуем, не продаём и не передаём
+          данные о твоих сделках. Удаление всех данных — одно сообщение боту.</p>
+      </div>
+      <div class="trust-card rv">
+        <div class="tag">Для кого</div>
+        <h3>Активные трейдеры на Bybit</h3>
+        <p>Спот или фьючерсы, несколько сделок в неделю или десятки в день. Если ты хоть раз
+          обещал себе «больше так не делать» — и сделал снова — отчёт покажет, где именно
+          это происходит.</p>
+      </div>
+      <div class="trust-card rv">
+        <div class="tag">Честно</div>
+        <h3>Чего здесь нет</h3>
+        <p>Сигналов, советов «купи-продай» и обещаний доходности. QuietQuant — зеркало твоей
+          торговли, а не гуру. Решения принимаешь ты.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICE ================= -->
+<section id="price" style="padding-top:0">
+  <div class="wrap">
+    <div class="rv">
+      <div class="sec-eyebrow">Цена</div>
+      <h2>Дешевле одной ошибки</h2>
+    </div>
+    <div class="price-box rv">
+      <div>
+        <div class="price-line">после запуска — £9/мес</div>
+        <div class="price-big">£5<small> в месяц — первой волне, навсегда</small></div>
+        <p class="price-note">Предзаказ за <strong>£10</strong> бронирует место в первой волне
+          и цену £5/мес навсегда. Если не запустимся — вернём деньги.</p>
+      </div>
+      <div class="preorder">
+        <a class="btn" href="https://buy.stripe.com/5kQ8wQ1hX4JK2PM58RcfK00">Предзаказ за £10</a>
+        <p class="fine">Оплата через Stripe. Это предзаказ раннего доступа, не подписка —
+          никаких автосписаний.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="rv">
+      <div class="sec-eyebrow">FAQ</div>
+      <h2>Вопросы</h2>
+    </div>
+    <div class="faq rv">
+      <details>
+        <summary>Это сигналы? Вы скажете, что покупать?</summary>
+        <p>Нет. QuietQuant не советует сделки и не предсказывает рынок. Он показывает, что ты
+          уже сделал: где зарабатываешь, где теряешь и какие ошибки повторяешь. Все решения — твои.</p>
+      </details>
+      <details>
+        <summary>Вы можете трогать мои деньги?</summary>
+        <p>Технически нет. Подключение — через API-ключ Bybit с правами «только чтение»: по нему
+          нельзя ни торговать, ни выводить средства. Деньги остаются на твоей бирже.</p>
+      </details>
+      <details>
+        <summary>Я торгую не каждый день. Мне подойдёт?</summary>
+        <p>Да. Вечерний отчёт приходит в дни, когда были сделки, а недельная сводка собирает
+          картину в любом случае. Мало сделок — это не стыдно, это данные.</p>
+      </details>
+      <details>
+        <summary>Почему Telegram, а не дашборд?</summary>
+        <p>Дашборд нужно не забывать открывать — поэтому журналы и умирают. Отчёт приходит сам,
+          туда, где ты уже сидишь, и читается за 30 секунд. Это и есть «журнал без журнала».</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <p>© QuietQuant. Аналитика твоих собственных сделок: не финансовый совет, не сигналы,
+      не управление активами. Торговля криптоактивами связана с риском потери средств.</p>
+    <p>Вопросы: <a href="mailto:hello@quietquant.io">hello@quietquant.io</a></p>
+  </div>
+</footer>
+
+<script>
+  // nav border on scroll
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), {passive:true});
+
+  // reveal on scroll, with safety net: everything becomes visible regardless
+  const rvs = [...document.querySelectorAll('.rv')];
+  try {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), {threshold:.08, rootMargin:'0px 0px -4% 0px'});
+    rvs.forEach(el => io.observe(el));
+  } catch (e) { rvs.forEach(el => el.classList.add('in')); }
+  setTimeout(() => rvs.forEach(el => el.classList.add('in')), 3500);
+
+  // rotating hero cards
+  const cards = [...document.querySelectorAll('#deck .card')];
+  const dots  = [...document.querySelectorAll('#dots .dot')];
+  let cur = 0, timer = null;
+  const show = i => {
+    cards[cur].classList.remove('on'); dots[cur].classList.remove('on');
+    cur = i % cards.length;
+    cards[cur].classList.add('on'); dots[cur].classList.add('on');
+  };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = () => { if (!reduced) timer = setInterval(() => show(cur + 1), 6000); };
+  const stop  = () => clearInterval(timer);
+  dots.forEach((d, i) => d.addEventListener('click', () => { stop(); show(i); start(); }));
+  document.getElementById('deck').addEventListener('mouseenter', stop);
+  document.getElementById('deck').addEventListener('mouseleave', start);
+  start();
+</script>
+</body>
+</html>

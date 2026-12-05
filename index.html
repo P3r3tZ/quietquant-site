@@ -137,8 +137,10 @@ gtag('config', 'G-HC5M5KFYWV');
   @media(max-width:860px){.why{grid-template-columns:1fr;gap:28px}}
   .why p{font-size:16px;line-height:1.7;color:var(--text-2)}
   .why p strong{color:var(--text);font-weight:500}
-  .facts{font-family:var(--mono);font-size:12.5px;color:var(--text-3);
-         letter-spacing:.03em;margin-top:26px;border-top:1px solid var(--border);padding-top:18px}
+  .stats{margin-top:40px;display:flex;flex-direction:column;gap:20px}
+  .stat{display:flex;align-items:baseline;gap:16px;font-family:var(--mono)}
+  .stat b{font-size:24px;font-weight:500;color:var(--text);min-width:96px;letter-spacing:-0.01em}
+  .stat span{font-size:13px;color:var(--text-2)}
 
   /* report section */
   .split{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
@@ -327,14 +329,16 @@ gtag('config', 'G-HC5M5KFYWV');
       <div>
         <div class="sec-eyebrow">Почему это работает</div>
         <h2>Журнал без журнала</h2>
+        <div class="stats">
+          <div class="stat"><b>0</b><span>полей для заполнения</span></div>
+          <div class="stat"><b>21:00</b><span>отчёт каждый вечер</span></div>
+          <div class="stat"><b>30 сек</b><span>на чтение</span></div>
+        </div>
       </div>
-      <div>
-        <p>Каждый трейдер знает, что надо вести журнал. Почти никто не ведёт: лень заполнять,
-          больно смотреть на убытки. QuietQuant убирает первое — всё автоматически — и делает
-          второе полезным: отчёт показывает не «ты молодец» или «ты слил», а
-          <strong>конкретный повторяющийся паттерн, который стоит тебе денег.</strong></p>
-        <p class="facts">0 полей для заполнения&ensp;·&ensp;21:00 каждый вечер&ensp;·&ensp;30 секунд на чтение</p>
-      </div>
+      <p>Каждый трейдер знает, что надо вести журнал. Почти никто не ведёт: лень заполнять,
+        больно смотреть на убытки. QuietQuant убирает первое — всё автоматически — и делает
+        второе полезным: отчёт показывает не «ты молодец» или «ты слил», а
+        <strong>конкретный повторяющийся паттерн, который стоит тебе денег.</strong></p>
     </div>
   </div>
 </section>

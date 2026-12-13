@@ -68,6 +68,11 @@ gtag('config', 'G-HC5M5KFYWV');
        transition:border-color .15s,color .15s;background:transparent;cursor:pointer;font-family:var(--sans)}
   .btn-quiet:hover{border-color:var(--blue);color:var(--text)}
   .btn-sm{padding:9px 18px;font-size:14px}
+  .btn-usdt{display:inline-block;background:transparent;color:var(--blue);font-weight:600;
+       font-size:15.5px;padding:11.5px 24px;border-radius:10px;text-decoration:none;
+       transition:background .15s,color .15s;border:1.5px solid var(--blue);cursor:pointer;font-family:var(--sans)}
+  .btn-usdt:hover{background:var(--blue);color:#0A0B0E}
+  .btn-usdt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
   /* ---------- hero ---------- */
   .hero{position:relative;max-width:var(--w);margin:0 auto;
@@ -170,7 +175,8 @@ gtag('config', 'G-HC5M5KFYWV');
   .price-note{font-size:14.5px;line-height:1.65;color:var(--text-2)}
   .price-note strong{color:var(--text);font-weight:500}
   .preorder{text-align:left}
-  .preorder .btn{width:100%;text-align:center}
+  .preorder .btn,.preorder .btn-usdt{width:100%;text-align:center;box-sizing:border-box}
+  .preorder .btn-usdt{margin-top:10px}
   .preorder .fine{font-size:12.5px;color:var(--text-3);margin-top:12px;line-height:1.55}
 
   /* faq */
@@ -427,11 +433,10 @@ gtag('config', 'G-HC5M5KFYWV');
           и цену $6/мес навсегда. Если не запустимся — вернём деньги.</p>
       </div>
       <div class="preorder">
-        <a class="btn" href="https://buy.stripe.com/3cI9AU5yd5NO3TQdFncfK01">Предзаказ за $12</a>
-        <p class="fine">Оплата через Stripe. Это предзаказ раннего доступа, не подписка —
-          никаких автосписаний.</p>
-        <p class="fine">Удобнее USDT с биржи? Напиши <a href="https://t.me/Quietquant_bot"
-          style="color:var(--text-2)">@Quietquant_bot</a> — пришлём адрес и зарезервируем
+        <a class="btn" href="https://buy.stripe.com/3cI9AU5yd5NO3TQdFncfK01">Предзаказ $12 картой</a>
+        <a class="btn-usdt" href="https://t.me/Quietquant_bot">Оплатить $12 в USDT</a>
+        <p class="fine">Карта — через Stripe, это предзаказ раннего доступа, не подписка:
+          никаких автосписаний. USDT — пишешь боту, присылаем адрес (TRC20), резервируем
           место в первой волне.</p>
       </div>
     </div>
@@ -487,7 +492,10 @@ gtag('config', 'G-HC5M5KFYWV');
   <div class="wrap final-cta rv">
     <h2>Готов увидеть свои сделки честно?</h2>
     <p class="lead" style="margin:0 auto 32px">Первой волне — $6 в месяц навсегда вместо $12.</p>
-    <a class="btn" href="https://buy.stripe.com/3cI9AU5yd5NO3TQdFncfK01">Предзаказ за $12</a>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="btn" href="https://buy.stripe.com/3cI9AU5yd5NO3TQdFncfK01">Предзаказ $12 картой</a>
+      <a class="btn-usdt" href="https://t.me/Quietquant_bot">Оплатить $12 в USDT</a>
+    </div>
     <p class="cta-note" style="margin-top:16px">Не запустимся — вернём деньги.</p>
   </div>
 </section>
